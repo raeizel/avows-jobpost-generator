@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avows Job Post Generator</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://media.licdn.com; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self' data: blob: https://*.workers.dev">
+<meta name="description" content="Create on-brand Avows job post carousels: choose a cover, fill in the roles, download as PDF or JPG.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="fonts/poppins.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Avows Job Post Generator</h1>
+    <p>Choose a cover → fill in the info slides → choose a closing → download as PDF or JPG.</p>
+  </div>
+  <div class="hdr-r"><span class="ver" id="app-ver"></span><button class="hbbtn" id="open-hb" title="How to use this app">📘 Handbook</button></div>
+</header>
+
+<!-- Recruiter Handbook (opens on first launch, and from the header button) -->
+<div class="hb" id="hb" hidden>
+  <div class="hb-bar">
+    <b>Recruiter Handbook</b>
+    <button class="hb-close" id="close-hb">Close ✕</button>
+  </div>
+  <iframe id="hb-frame" title="Recruiter Handbook"></iframe>
+</div>
+
+<div class="wrap">
+  <div class="panel form">
+    <div class="steps">
+      <button class="stp on" data-go="1"><span class="step">1</span>Cover</button>
+      <button class="stp" data-go="2"><span class="step">2</span>Info Slides</button>
+      <button class="stp" data-go="3"><span class="step">3</span>Closing</button>
+      <button class="stp" data-go="4"><span class="step">4</span>Download</button>
+    </div>
+
+    <!-- LANGKAH 1: COVER -->
+    <section class="stepbody on" data-step="1">
+      <h3 class="sec">Choose a cover design</h3>
+      <p class="intro">Pick a design first. Once selected, the form for that cover appears below.</p>
+      <div id="cover-groups"></div>
+      <div class="empty" id="cover-empty">No cover selected yet.</div>
+      <div class="coverform" id="cover-form" hidden>
+        <div class="formhead"><img id="cover-mini" alt=""><div><b id="cover-name"></b><span id="cover-kind"></span></div></div>
+        <label id="cover-roles-lbl">Positions on cover</label>
+        <textarea id="f-coverroles" rows="5"></textarea>
+        <p class="cap" id="cover-roles-hint" style="margin-top:4px"></p>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:500;cursor:pointer">
+          <input type="checkbox" id="f-covercontact" checked style="width:auto;margin:0"> Show location &amp; email on the cover
+        </label>
+        <div class="row2" id="cover-contact">
+          <div style="flex:1"><label>Location (cover)</label><input id="f-cloc"></div>
+          <div style="flex:1"><label>Email (cover)</label><input id="f-cemail"></div>
+        </div>
+      </div>
+      <div class="nav"><button class="btn" data-next="2" id="next1" disabled>Next: Info Slides →</button></div>
+    </section>
+
+    <!-- LANGKAH 2: SLIDE INFO -->
+    <section class="stepbody" data-step="2">
+      <h3 class="sec">Fill in the info slides</h3>
+      <p class="intro">Info slides use a single design. Each role = 1 slide (title, requirements, job description).</p>
+      <div id="roles"></div>
+      <button class="addbtn" id="add-role">+ Add role</button>
+      <label style="margin-top:18px">Contact on info slides <span class="hint">shown at the bottom right of every info slide</span></label>
+      <div class="row2">
+        <div style="flex:1"><label>Location</label><input id="f-loc"></div>
+        <div style="flex:1"><label>Email</label><input id="f-email"></div>
+      </div>
+      <div class="nav"><button class="btn ghost" data-next="1">← Cover</button><button class="btn" data-next="3">Next: Closing →</button></div>
+    </section>
+
+    <!-- LANGKAH 3: CLOSING -->
+    <section class="stepbody" data-step="3">
+      <h3 class="sec">Choose a closing</h3>
+      <p class="intro">The closing slide needs no input, just pick a design.</p>
+      <div id="closing-grid" class="grid"></div>
+      <div class="nav"><button class="btn ghost" data-next="2">← Info Slides</button><button class="btn" data-next="4">Next: Download →</button></div>
+    </section>
+
+    <!-- LANGKAH 4: UNDUH -->
+    <section class="stepbody" data-step="4">
+      <h3 class="sec">Download</h3>
+      <p class="intro">Carousel contents:</p>
+      <ol class="summary" id="summary"></ol>
+      <div class="dlrow">
+        <button class="btn" id="dl-pdf" disabled>⬇ PDF<small>1 file, all slides</small></button>
+        <button class="btn ghost" id="dl-jpg" disabled>⬇ JPG<small class="desk-only">1 image per slide</small><small class="web-only">1 ZIP, one image per slide</small></button>
+      </div>
+      <button class="btn ghost" id="copycap" style="margin-top:10px">Copy LinkedIn caption</button>
+      <!-- Post langsung ke LinkedIn (hanya aplikasi desktop) -->
+      <div class="li-box" id="li-box" hidden>
+        <div class="li-head"><span class="li-logo">in</span><b>Post to LinkedIn</b></div>
+        <div id="li-out">
+          <p class="cap" style="margin-top:0">Sign in with your own LinkedIn account to publish this carousel on your personal profile, straight from the app.</p>
+          <button class="btn li-btn" id="li-login">Sign in with LinkedIn</button>
+        </div>
+        <div id="li-in" hidden>
+          <div class="li-user"><img id="li-pic" alt="" hidden><span>Signed in as <b id="li-name"></b></span><button class="rm" id="li-logout">Sign out</button></div>
+          <label>Document title <span class="hint">shown on the carousel in the feed</span></label>
+          <input id="li-title" maxlength="200">
+          <label>Post text <span class="hint">pre-filled from your roles, edit freely</span> <button class="rm" id="li-reset" type="button">Reset</button></label>
+          <textarea id="li-caption" rows="8"></textarea>
+          <label>Who can see it</label>
+          <select id="li-vis"><option value="PUBLIC">Anyone on LinkedIn</option><option value="CONNECTIONS">My connections only</option></select>
+          <button class="btn li-btn" id="li-post">Post to LinkedIn</button>
+        </div>
+        <p class="li-msg" id="li-msg" hidden></p>
+      </div>
+      <div class="nav"><button class="btn ghost" data-next="3">← Closing</button></div>
+    </section>
+  </div>
+
+  <div class="panel preview">
+    <div class="pills" id="slide-nav"></div>
+    <canvas id="canvas" width="1080" height="1080"></canvas>
+    <p class="cap">Click a slide name above to preview it.</p>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
