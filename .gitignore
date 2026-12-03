@@ -1,0 +1,16 @@
+# --- Secrets: NEVER commit ---
+github-token.txt
+update-token.txt
+linkedin-app.txt
+linkedin.json
+*.token
+.env*
+
+# --- Dependencies & build output (re-created by npm install / build) ---
+node_modules/
+dist/
+web-package/*.zip
+*.zip
+
+# --- Logs ---
+*.log

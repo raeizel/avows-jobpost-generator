@@ -1,0 +1,51 @@
+AVOWS JOB POST GENERATOR - WEBSITE & WINDOWS DESKTOP APP
+=========================================================
+
+WEBSITE (internal hosting - NOT on GitHub)
+  The website is delivered as a ZIP: "web-packagevows-jobpost-website-<version>.zip".
+  Send it to whoever manages the internal website; "README-INSTALL.txt" inside explains
+  how to install it (upload the "site" folder to any web server folder).
+  Same tool in the browser. PDF downloads directly; JPG downloads as one ZIP file.
+  TERBITKAN-UPDATE.bat makes a fresh ZIP each time; send the new ZIP after every update.
+
+GIVING THE DESKTOP APP TO A RECRUITER (once per laptop)
+  Send them the latest installer: "dist\AvowsJobPost-Setup-<version>.exe"
+  (or the link https://github.com/raeizel/avows-jobpost-generator/releases/latest).
+  1. Double-click the installer and follow the steps (Next > Install > Finish).
+  2. An "Avows Job Post Generator" icon appears on the Desktop and in the Start Menu.
+  If Windows shows "Windows protected your PC": click "More info" > "Run anyway"
+  (this appears because this internal app has no paid signing certificate).
+  After this, recruiters never need to reinstall: updates arrive automatically.
+
+PUBLISHING AN UPDATE (desktop app + new website ZIP)
+  1. Make and test your change (double-click JALANKAN-TANPA-INSTALL.bat to try it).
+  2. Double-click TERBITKAN-UPDATE.bat. It raises the version number, builds the
+     installer, uploads it to GitHub and makes a new website ZIP (a few minutes, needs internet).
+     If it stops halfway (e.g. internet dropped), just run it again.
+  3. Done. Every installed app downloads the update the next time it opens, shows
+     "Update ready - Restart now / Later", and installs it (on restart or when closed).
+  The version number is shown at the top right of the app.
+
+  Requirements on the publishing laptop: Node.js, internet, and the file
+  "github-token.txt" in this folder (GitHub token with Contents: Read and write
+  on raeizel/avows-jobpost-generator). Keep this file private and never send it;
+  it is NOT included in the installer. If the token expires, create a new one at
+  https://github.com/settings/personal-access-tokens and replace the file content.
+
+USING THE APP (4 steps) - full guide: the "Handbook" button inside the app
+  1. Cover    - pick a cover design first; its form (positions, location, email) appears below it.
+  2. Info     - one slide per role: job title, requirements, job description,
+                plus the contact shown on the info slides (separate from the cover contact).
+  3. Closing  - just pick a design, nothing to fill in.
+  4. Download - PDF (one file with all slides) or JPG (one image per slide, saved
+                into a new folder inside the folder you choose).
+  The app works offline (updates are simply picked up the next time it is online).
+
+CHANGING THE APP (technical team)
+  - App content lives in the "jobpost" folder: index.html (page), css/style.css (styles),
+    js/app.js (all logic, plain JavaScript), handbook.html, template.png, covers, closings, fonts.
+    The same files power both the website and the desktop app.
+  - Text positions and box styles per cover: js/app.js, section COVER_CFG
+    (1080x1080 canvas coordinates; loc/email.y = icon centre).
+  - Local installer without publishing: BUILD-ULANG.bat (or: npm run dist).
+    Note: the portable .exe it also makes does NOT update itself; give recruiters the Setup installer.
